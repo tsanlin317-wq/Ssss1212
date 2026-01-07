@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink Boutique - v41 Ultimate Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root { --pink: #ff85c0; --pink-dark: #ec4899; --bg: #fff5f7; --blue: #3182ce; --green: #38a169; --purple: #805ad5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; font-weight: 900; color: #444; }
+        .greeting { background: linear-gradient(135deg, #f687b3, #d53f8c); color: white; padding: 15px; border-radius: 15px; text-align: center; margin-bottom: 10px; }
+        .card { background: white; padding: 15px; border-radius: 20px; margin-bottom: 15px; border: 2.5px solid #fbcfe8; }
+        .btn { padding: 12px; border: none; border-radius: 12px; color: white; font-weight: 900; cursor: pointer; width: 100%; font-size: 13px; margin-bottom: 8px; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input, select, textarea { width: 100%; padding: 12px; margin: 5px 0; border-radius: 12px; border: 2px solid #fbcfe8; box-sizing: border-box; font-weight: 900; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; table-layout: fixed; }
+        th, td { border: 1px solid #fbcfe8; padding: 8px 2px; text-align: center; background: #fff; vertical-align: middle; overflow-wrap: break-word; }
+        th { background: #fce7f3; color: var(--pink-dark); }
+        .display-img { width: 55px; height: 55px; border-radius: 10px; object-fit: cover; background: #eee; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; }
+        .modal-content { background: white; margin: 5% auto; padding: 20px; width: 90%; border-radius: 20px; max-height: 85vh; overflow-y: auto; border: 3px solid var(--pink); }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat-item { padding: 15px 5px; border-radius: 12px; color: white; text-align: center; font-size: 12px; }
+        #loading { display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .page { display: none; } .active-page { display: block; }
+        
+        /* Voucher Style */
+        #voucherArea { width: 100%; max-width: 320px; background: white; padding: 20px; margin: auto; border: 6px solid #fbcfe8; border-radius: 25px; position: relative; }
+        .v-header h2 { color: #ec4899; margin: 0; font-size: 20px; text-align: center; }
+        .v-item { border-bottom: 1px solid #fbcfe8; padding: 8px 0; display: flex; justify-content: space-between; font-size: 14px; }
+        .v-label { color: #ec4899; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div id="loading">⚙️ လုပ်ဆောင်နေပါသည်...</div>
+
+<div id="mainPage" class="page active-page">
+    <div class="greeting">🌸 PINK BOUTIQUE - v41 🌸</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <button class="btn" style="background: var(--blue);" onclick="showModal('statModal')">📊 စာရင်းချုပ်</button>
+        <button class="btn" style="background: var(--purple);" onclick="switchPage('extraPage')">📝 အသုံးစရိတ်/ဝယ်ရန်</button>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <button class="btn" style="background: var(--green);" onclick="showTopSales()">🏆 ရောင်းအားရဆုံး</button>
+        <button class="btn" style="background: var(--pink-dark);" onclick="showModal('voucherModal')">🧾 ဘောင်ချာထုတ်ရန်</button>
+    </div>
+    <button class="btn" style="background: #e53e3e; padding: 15px;" onclick="showModal('addModal')">➕ အထည်သွင်းရန် (အဝယ်စာရင်း)</button>
+
+    <div class="card">
+        <h3 style="margin:0 0 10px 0; text-align:center; color:var(--pink-dark);">📦 လက်ကျန်စာရင်း</h3>
+        <table>
+            <thead><tr><th style="width:10%;">စဉ်</th><th style="width:40%;">ပုံ/အမည်</th><th style="width:25%;">ဈေး/ကျန်</th><th style="width:25%;">Action</th></tr></thead>
+            <tbody id="invBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="extraPage" class="page">
+    <button class="btn" style="background: #666; margin-bottom: 10px;" onclick="switchPage('mainPage')">⬅️ ပင်မစာမျက်နှာသို့</button>
+    <div class="card">
+        <h3>💸 အထွေထွေ အသုံးစရိတ်မှတ်ရန်</h3>
+        <input type="text" id="expNote" placeholder="အကြောင်းအရာ (ဥပမာ- ဆိုင်လစာ)"><input type="number" id="expAmt" placeholder="ငွေပမာဏ">
+        <button class="btn" style="background: var(--pink);" onclick="addExpense()">သိမ်းမည် ✨</button>
+        <div id="expList"></div>
+    </div>
+    <div class="card">
+        <h3>🛒 အသစ်ဝယ်ယူရန် ပစ္စည်းစာရင်း</h3>
+        <input type="text" id="planItem" placeholder="ဝယ်မည့်ပစ္စည်းအမည်"><input type="number" id="planQty" placeholder="ခုရေ">
+        <button class="btn" style="background: var(--blue);" onclick="addPlan()">စာရင်းသွင်းမည် ✨</button>
+        <div id="planList"></div>
+    </div>
+</div>
+
+<div id="statModal" class="modal"><div class="modal-content">
+    <h3>📊 ၂၀၂၆ စာရင်းချုပ်</h3>
+    <div class="stat-grid">
+        <div class="stat-item" style="background:var(--blue);">ယနေ့ရောင်းရ<br><b id="dRev">0</b></div>
+        <div class="stat-item" style="background:var(--green);">ယနေ့မြတ်<br><b id="dProf">0</b></div>
+        <div class="stat-item" style="background:var(--purple);">လချုပ်ရောင်း<br><b id="mRev">0</b></div>
+        <div class="stat-item" style="background:#ed64a6;">လချုပ်မြတ်<br><b id="mProf">0</b></div>
+        <div class="stat-item" style="background:#e53e3e; grid-column:span 2;">📅 နှစ်ချုပ်ရောင်းရငွေ: <b id="yRev">0</b></div>
+        <div class="stat-item" style="background:#2d3748; grid-column:span 2;">💰 နှစ်ချုပ်အမြတ်စုစုပေါင်း: <b id="yProf">0</b></div>
+    </div>
+    <button class="btn" style="background: var(--pink-dark); margin-top:15px;" onclick="showModal('logModal'); hideModal('statModal');">📜 အရောင်းမှတ်တမ်းအသေးစိတ်</button>
+    <button class="btn" style="background:#666;" onclick="hideModal('statModal')">ပိတ်မည်</button>
+</div></div>
+
+<div id="voucherModal" class="modal"><div class="modal-content">
+    <div id="vInputForm">
+        <h3 style="text-align:center; color:var(--pink-dark);">🌸 May Pinky Store 🌸</h3>
+        <input type="text" id="cName" placeholder="ဝယ်သူအမည်">
+        <input type="text" id="cPhone" placeholder="ဖုန်းနံပါတ်">
+        <input type="text" id="cAddr" placeholder="လိပ်စာ">
+        <select id="vItemSelect" onchange="fillV()"><option value="">-- ပစ္စည်းရွေးပါ --</option></select>
+        <input type="text" id="vInName" placeholder="ပစ္စည်းအမျိုးအမည်">
+        <div style="display:flex; gap:5px;"><input type="number" id="vInPrice" placeholder="ဈေးနှုန်း"><input type="number" id="vInQty" value="1"></div>
+        <input type="number" id="vInDeli" placeholder="Deli ခ (မရှိလျှင် ၀)">
+        <button class="btn" style="background:var(--pink-dark);" onclick="genV()">📸 ဘောင်ချာပုံထုတ်မည်</button>
+        <button class="btn" style="background:#666;" onclick="hideModal('voucherModal')">ပိတ်မည်</button>
+    </div>
+    <div id="vPreview" style="display:none;">
+        <div id="voucherArea">
+            <div style="text-align:center;"><h2 style="color:#ec4899; margin:0;">🌸 May Pinky Store 🌸</h2><p id="vTime" style="font-size:10px; margin:5px 0;"></p></div>
+            <div class="v-item"><span class="v-label">အမည်:</span><span id="pvN"></span></div>
+            <div class="v-item"><span class="v-label">ဖုန်း:</span><span id="pvP"></span></div>
+            <div class="v-item"><span class="v-label">လိပ်စာ:</span><span id="pvA"></span></div>
+            <div class="v-item"><span class="v-label">ပစ္စည်း:</span><span id="pvI"></span></div>
+            <div class="v-item" style="border:none; margin-top:10px;"><span class="v-label" style="font-size:18px;">စုစုပေါင်း:</span><span id="pvT" style="font-weight:bold; color:#ec4899; font-size:18px;"></span></div>
+            <div style="text-align:center; margin-top:15px; font-size:12px; border-top: 1px dashed #fbcfe8; padding-top: 10px;">✨ ကျေးဇူးတင်ပါသည် ✨</div>
+        </div>
+        <button class="btn" style="background:var(--green); margin-top:10px;" onclick="saveV()">💾 ဖုန်းထဲသိမ်းမည် (Save)</button>
+        <button class="btn" style="background:#666;" onclick="backV()">ပြန်ပြင်မည်</button>
+    </div>
+</div></div>
+
+<div id="addModal" class="modal"><div class="modal-content">
+    <h3>➕ အထည်စာရင်းသွင်းရန်</h3>
+    <select id="existItem" onchange="selectEx()"><option value="">-- ရှိပြီးသားအထည်မှရွေးရန် --</option></select>
+    <input type="text" id="iName" placeholder="အထည်အမည်">
+    <div style="display:flex; gap:5px;"><input type="number" id="iBuy" placeholder="ဝယ်ဈေး"><input type="number" id="iSell" placeholder="ရောင်းဈေး"></div>
+    <input type="number" id="iQty" placeholder="အရေအတွက်">
+    <img id="preImg" class="display-img" style="width:80px; height:80px; display:none; margin:10px auto; border:2px solid var(--pink);">
+    <div style="border:2px dashed var(--pink); text-align:center; padding:10px; cursor:pointer;" onclick="document.getElementById('fileIn').click()">📸 ပုံတင်ရန် <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="compressImg(event)"></div>
+    <button class="btn" style="background:var(--pink); margin-top:10px;" onclick="addItem()">စာရင်းသွင်းမည် ✨</button>
+    <button class="btn" style="background:#666;" onclick="hideModal('addModal')">ပိတ်မည်</button>
+</div></div>
+
+<div id="logModal" class="modal"><div class="modal-content"><h3>📜 အရောင်းမှတ်တမ်း</h3><div id="logBody"></div><button class="btn" style="background:#666;" onclick="hideModal('logModal')">ပိတ်မည်</button></div></div>
+<div id="topModal" class="modal"><div class="modal-content"><h3>🏆 ရောင်းအားရဆုံး</h3><div id="topBody"></div><button class="btn" style="background:#666;" onclick="hideModal('topModal')">ပိတ်မည်</button></div></div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzpIdZD2rw7LLuYNp0_LjTk5QMLIvfHMdipLQAwWoxnY3YmbToha4Eyj1qw_zgbv6lTYA/exec";
+    let inventory = [], logs = [], expenses = [], planning = [], base64Img = "";
+
+    function switchPage(id) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page')); document.getElementById(id).classList.add('active-page'); if(id=='mainPage') load(); }
+    function showModal(id) { document.getElementById(id).style.display = 'block'; }
+    function hideModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    async function load() {
+        document.getElementById('loading').style.display = 'flex';
+        try {
+            const res = await fetch(SCRIPT_URL); const data = await res.json();
+            inventory = data.inventory || []; logs = data.logs || []; 
+            expenses = data.expenses || []; planning = data.planning || [];
+            renderInv(); renderLogs(); renderExtras(); renderSelects();
+        } catch(e) { console.log(e); }
+        document.getElementById('loading').style.display = 'none';
+    }
+
+    function renderInv() {
+        document.getElementById('invBody').innerHTML = inventory.map((i, idx) => `<tr><td>${idx+1}</td><td style="text-align:left;"><img src="${i.img}" class="display-img"><br>${i.name}</td><td>${Number(i.sell).toLocaleString()}<br>ကျန်: <b>${i.qty}</b></td><td><button class="btn" style="background:var(--blue); padding:5px;" onclick="sellAction('${i.id}',${i.qty},${i.buy},${i.sell})">ရောင်း</button></td></tr>`).join('');
+    }
+
+    function renderLogs() {
+        let tr=0, tp=0, mr=0, mp=0, yr=0, yp=0;
+        const d = new Date(); const today = d.toLocaleDateString(); const m = d.getMonth(); const y = d.getFullYear();
+        let html = "<table><tr><th>အမည်</th><th>ရောင်း/မြတ်</th></tr>";
+        logs.slice().reverse().forEach(l => {
+            const rev = Number(l.sPrice)*Number(l.qty), prof = Number(l.profit), dt = new Date(l.date);
+            if(dt.toLocaleDateString() === today) { tr+=rev; tp+=prof; }
+            if(dt.getMonth() === m && dt.getFullYear() === y) { mr+=rev; mp+=prof; }
+            if(dt.getFullYear() === y) { yr+=rev; yp+=prof; }
+            html += `<tr><td>${l.name}(${l.qty})</td><td>${rev.toLocaleString()}<br><b style="color:green;">${prof.toLocaleString()}</b></td></tr>`;
+        });
+        document.getElementById('logBody').innerHTML = html + "</table>";
+        document.getElementById('dRev').innerText = tr.toLocaleString(); document.getElementById('dProf').innerText = tp.toLocaleString();
+        document.getElementById('mRev').innerText = mr.toLocaleString(); document.getElementById('mProf').innerText = mp.toLocaleString();
+        document.getElementById('yRev').innerText = yr.toLocaleString(); document.getElementById('yProf').innerText = yp.toLocaleString();
+    }
+
+    function renderExtras() {
+        document.getElementById('expList').innerHTML = "<table>" + expenses.slice().reverse().map(e => `<tr><td>${e.note}</td><td>${Number(e.amt).toLocaleString()}</td></tr>`).join('') + "</table>";
+        document.getElementById('planList').innerHTML = "<table>" + planning.slice().reverse().map(p => `<tr><td>${p.item}</td><td>${p.qty}</td></tr>`).join('') + "</table>";
+    }
+
+    function renderSelects() {
+        const opt = '<option value="">-- ရွေးချယ်ပါ --</option>' + inventory.map(i => `<option value="${i.id}" data-p="${i.sell}">${i.name}</option>`).join('');
+        document.getElementById('vItemSelect').innerHTML = opt;
+        document.getElementById('existItem').innerHTML = opt;
+    }
+
+    function fillV() { const s = document.getElementById('vItemSelect'); const o = s.options[s.selectedIndex]; if(o.value) { document.getElementById('vInName').value = o.text; document.getElementById('vInPrice').value = o.dataset.p; } }
+    function genV() {
+        document.getElementById('pvN').innerText = document.getElementById('cName').value || "Cash";
+        document.getElementById('pvP').innerText = document.getElementById('cPhone').value || "-";
+        document.getElementById('pvA').innerText = document.getElementById('cAddr').value || "-";
+        document.getElementById('pvI').innerText = document.getElementById('vInName').value + " x " + document.getElementById('vInQty').value;
+        const total = (Number(document.getElementById('vInPrice').value) * Number(document.getElementById('vInQty').value)) + (Number(document.getElementById('vInDeli').value) || 0);
+        document.getElementById('pvT').innerText = total.toLocaleString() + " Ks";
+        document.getElementById('vTime').innerText = "Date: " + new Date().toLocaleString();
+        document.getElementById('vInputForm').style.display='none'; document.getElementById('vPreview').style.display='block';
+    }
+    function saveV() { html2canvas(document.querySelector("#voucherArea"), {scale:3}).then(cvs => { const l=document.createElement('a'); l.download='Voucher-'+Date.now()+'.png'; l.href=cvs.toDataURL(); l.click(); }); }
+    function backV() { document.getElementById('vInputForm').style.display='block'; document.getElementById('vPreview').style.display='none'; }
+
+    async function addItem() {
+        const n = document.getElementById('iName').value, b = Number(document.getElementById('iBuy').value), s = Number(document.getElementById('iSell').value), q = Number(document.getElementById('iQty').value);
+        if(!n || !q) return alert("အမည်နှင့် အရေအတွက်ဖြည့်ပါ");
+        let exist = inventory.find(i => i.name === n && Number(i.buy) === b);
+        await sendReq(exist ? {action:"update", id:exist.id, newQty:Number(exist.qty)+q, sellQty:0, profit:0} : {action:"add", name:n, buy:b, sell:s, qty:q, img:base64Img});
+        hideModal('addModal'); clearF();
+    }
+    
+    async function addExpense() { await sendReq({action:"addExp", note:document.getElementById('expNote').value, amt:document.getElementById('expAmt').value}); document.getElementById('expNote').value=""; document.getElementById('expAmt').value=""; }
+    async function addPlan() { await sendReq({action:"addPlan", item:document.getElementById('planItem').value, qty:document.getElementById('planQty').value, note:""}); document.getElementById('planItem').value=""; document.getElementById('planQty').value=""; }
+    async function sellAction(id, curQ, b, s) { let q = Number(prompt("အရေအတွက်?", "1")); if(q && q <= curQ) await sendReq({action:"sell", id, newQty:curQ-q, sellQty:q, profit:(s-b)*q}); }
+    async function sendReq(p) { document.getElementById('loading').style.display='flex'; await fetch(SCRIPT_URL, {method:"POST", body:JSON.stringify(p)}); await load(); }
+    
+    function selectEx() { const item = inventory.find(i => i.id === document.getElementById('existItem').value); if(item) { document.getElementById('iName').value = item.name; document.getElementById('iBuy').value = item.buy; document.getElementById('iSell').value = item.sell; document.getElementById('preImg').src = item.img; document.getElementById('preImg').style.display = 'block'; base64Img = item.img; } }
+    function compressImg(e) { const reader = new FileReader(); reader.onload = (ev) => { const img = new Image(); img.onload = () => { const cvs = document.createElement('canvas'); cvs.width = 150; cvs.height = 150; cvs.getContext('2d').drawImage(img, 0,0,150,150); base64Img = cvs.toDataURL('image/jpeg', 0.6); document.getElementById('preImg').src = base64Img; document.getElementById('preImg').style.display = 'block'; }; img.src = ev.target.result; }; reader.readAsDataURL(e.target.files[0]); }
+    function clearF() { document.getElementById('iName').value=""; document.getElementById('iQty').value=""; document.getElementById('preImg').style.display='none'; base64Img=""; document.getElementById('existItem').value=""; }
+    
+    function showTopSales() {
+        let sum = {}; logs.forEach(l => { if(!sum[l.name]) sum[l.name] = {q:0, img:l.img}; sum[l.name].q += Number(l.qty); });
+        let sorted = Object.entries(sum).sort((a,b) => b[1].q - a[1].q);
+        document.getElementById('topBody').innerHTML = "<table>" + sorted.map(s => `<tr><td><img src="${s[1].img}" class="display-img"><br>${s[0]}</td><td><b>${s[1].q} ထည်</b></td></tr>`).join('') + "</table>";
+        showModal('topModal');
+    }
+
+    load();
+</script>
+</body>
+</html>
